@@ -8,7 +8,7 @@ export function Table({
   return (
     <div className="overflow-x-auto">
       <table
-        className={cn("w-full min-w-[720px] text-left text-sm", className)}
+        className={cn("w-full min-w-[720px] text-left text-sm leading-5", className)}
         {...props}
       />
     </div>
@@ -16,7 +16,7 @@ export function Table({
 }
 
 export function THead(props: HTMLAttributes<HTMLTableSectionElement>) {
-  return <thead className="bg-slate-50 text-xs text-slate-500" {...props} />;
+  return <thead className="bg-slate-50 text-[13px] leading-5 text-slate-600" {...props} />;
 }
 
 export function TBody(props: HTMLAttributes<HTMLTableSectionElement>) {

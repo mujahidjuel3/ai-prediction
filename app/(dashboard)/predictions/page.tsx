@@ -10,12 +10,14 @@ import type { StoredPrediction } from "@/lib/api";
 
 function isSynthetic(prediction: StoredPrediction): boolean {
   const metrics = prediction.modelVersion?.metrics as { isSynthetic?: boolean } | null | undefined;
+  const label = `${prediction.modelVersion?.version ?? ""} ${prediction.modelVersion?.targetDefinition ?? ""}`;
   return Boolean(
     prediction.explanation?.isSynthetic
     || prediction.featureSnapshot?.isSynthetic
     || metrics?.isSynthetic
     || prediction.explanation?.label?.includes("SYNTHETIC")
-    || prediction.featureSnapshot?.demoLabel?.includes("SYNTHETIC"),
+    || prediction.featureSnapshot?.demoLabel?.includes("SYNTHETIC")
+    || /SYNTHETIC|DEMO/i.test(label),
   );
 }
 
@@ -27,20 +29,19 @@ export default function PredictionsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Prediction history"
-        description="Stored outputs returned by the API. This frontend does not generate predictions. Synthetic rows are labeled DEMO / SYNTHETIC."
+        description="Validated model outputs returned by the API. This page does not generate predictions."
       />
-      {!data?.length ? (
+      {!(data ?? []).filter((prediction) => !isSynthetic(prediction)).length ? (
         <Card>
           <EmptyState
-            title="No prediction history available"
-            description="No stored predictions were returned. Generation is unavailable until an approved trained model and risk policy are configured, or an administrator runs a labeled demo workflow."
+            title="No records available"
+            description="No validated prediction records were returned. Generation stays unavailable until an approved model and risk policy are configured."
           />
         </Card>
       ) : (
         <div className="space-y-3">
-          {data.map((prediction) => {
-            const synthetic = isSynthetic(prediction);
-            const indicators = prediction.explanation?.contributingIndicators ?? prediction.featureSnapshot;
+          {(data ?? []).filter((prediction) => !isSynthetic(prediction)).map((prediction) => {
+            const indicators = prediction.explanation?.contributingIndicators;
             return (
               <Card key={prediction.id}>
                 <CardHeader>
@@ -50,27 +51,19 @@ export default function PredictionsPage() {
                   <CardDescription>Generated {new Date(prediction.generatedAt).toLocaleString()}</CardDescription>
                 </CardHeader>
                 <CardContent className="grid gap-2 text-sm sm:grid-cols-2">
-                  {synthetic ? (
-                    <p className="sm:col-span-2">
-                      <span className="rounded bg-amber-100 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-900">
-                        DEMO / SYNTHETIC
-                      </span>
-                      <span className="ml-2 text-slate-600">Not an institutionally validated student risk prediction.</span>
-                    </p>
-                  ) : null}
                   <p>
                     Stored model risk output: <strong>{prediction.riskLevel}</strong>
                   </p>
-                  <p>Stored probability: {prediction.probability ?? "Not recorded"}</p>
+                  <p>Stored probability: {prediction.probability ?? "No records available"}</p>
                   <p>Model version: {prediction.modelVersion?.version ?? "Unavailable"}</p>
                   <p>Target definition: {prediction.modelVersion?.targetDefinition ?? "Unavailable"}</p>
                   {indicators ? (
                     <p className="sm:col-span-2 text-slate-600">
-                      Indicators: attendance {(indicators as { attendance?: number }).attendance ?? "—"} · quiz{" "}
-                      {(indicators as { quiz_avg?: number }).quiz_avg ?? "—"} · midterm{" "}
-                      {(indicators as { midterm?: number }).midterm ?? "—"} · assignment{" "}
-                      {(indicators as { assignment_avg?: number }).assignment_avg ?? "—"} · CGPA{" "}
-                      {(indicators as { prior_gpa?: number }).prior_gpa ?? "—"}
+                      Indicators: attendance {(indicators as { attendance?: number }).attendance ?? "No records available"} · quiz{" "}
+                      {(indicators as { quiz_avg?: number }).quiz_avg ?? "No records available"} · midterm{" "}
+                      {(indicators as { midterm?: number }).midterm ?? "No records available"} · assignment{" "}
+                      {(indicators as { assignment_avg?: number }).assignment_avg ?? "No records available"} · CGPA{" "}
+                      {(indicators as { prior_gpa?: number }).prior_gpa ?? "No records available"}
                     </p>
                   ) : null}
                 </CardContent>

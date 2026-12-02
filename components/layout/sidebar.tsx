@@ -46,7 +46,7 @@ export function Sidebar({ open, onClose, user, onSignOut }: SidebarProps) {
               <span className="block text-sm font-semibold text-slate-900">
                 {APP_NAME}
               </span>
-              <span className="block text-[11px] text-slate-500">{APP_TAGLINE}</span>
+              <span className="block text-xs leading-4 text-slate-600">{APP_TAGLINE}</span>
             </span>
           </Link>
           <button
@@ -60,7 +60,7 @@ export function Sidebar({ open, onClose, user, onSignOut }: SidebarProps) {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4">
-          <p className="px-3 pb-2 text-[11px] font-medium uppercase tracking-wider text-slate-400">
+          <p className="px-3 pb-2 text-xs font-medium uppercase tracking-wide text-slate-600">
             Menu
           </p>
           <ul className="space-y-1">

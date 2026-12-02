@@ -21,7 +21,7 @@ export function Select({
   return (
     <div className="flex w-full flex-col gap-1.5">
       {label ? (
-        <label htmlFor={id} className="text-sm font-medium text-slate-700">
+        <label htmlFor={id} className="text-[13px] font-medium leading-5 text-slate-700">
           {label}
         </label>
       ) : null}

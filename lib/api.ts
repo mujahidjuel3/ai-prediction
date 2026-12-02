@@ -168,9 +168,6 @@ export interface DashboardSummary {
   courses: number;
   offerings: number;
   openAlerts: number;
-  demoData?: boolean;
-  demoRiskCounts?: { LOW: number; MEDIUM: number; HIGH: number } | null;
-  demoDisclaimer?: string | null;
 }
 
 export interface AnalyticsSummary {
