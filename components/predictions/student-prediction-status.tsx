@@ -3,7 +3,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading-state";
-import { apiData, formatApiError } from "@/lib/api";
+import { apiData, formatApiError, getErrorStatus, type StudentProfile } from "@/lib/api";
 import {
   formatValidatedProbability,
   friendlyPredictionTarget,
@@ -63,7 +63,7 @@ export function StudentPredictionStatus({ studentId }: { studentId: string }) {
           <div className="space-y-1">
             <CardTitle>AI/ML Prediction</CardTitle>
             <CardDescription>
-              Scores appear here only after a model is approved for students. Nothing is estimated on this page.
+              Your result appears here only after the model is approved for students.
             </CardDescription>
           </div>
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${visible.length ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-slate-100 text-slate-700 ring-slate-200"}`}>
@@ -110,4 +110,43 @@ export function StudentPredictionStatus({ studentId }: { studentId: string }) {
       </CardContent>
     </Card>
   );
+}
+
+export function StudentOwnPrediction() {
+  const [studentId, setStudentId] = useState("");
+  const [missingProfile, setMissingProfile] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setLoading(true);
+      setError("");
+      void apiData<StudentProfile>("/students/me")
+        .then((profile) => setStudentId(profile.id))
+        .catch((cause: unknown) => {
+          if (getErrorStatus(cause) === 404) setMissingProfile(true);
+          else setError(formatApiError(cause));
+        })
+        .finally(() => setLoading(false));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  if (loading) return <LoadingState label="Loading your prediction" />;
+  if (error) return <ErrorState title="Prediction unavailable" description={error} />;
+  if (missingProfile || !studentId) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>AI/ML Prediction</CardTitle>
+          <CardDescription>Pending validation</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <p className="text-sm leading-5 text-slate-600">Link this login to your student profile before a prediction can be requested. No score is shown.</p>
+        </CardContent>
+      </Card>
+    );
+  }
+  return <StudentPredictionStatus studentId={studentId} />;
 }

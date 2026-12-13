@@ -20,7 +20,7 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ["ADMIN", "TEACHER", "STUDENT"] },
   { href: "/students", label: "Students", icon: Users, roles: ["ADMIN", "TEACHER"] },
-  { href: "/predictions", label: "Predictions", icon: Sparkles, roles: ["ADMIN", "TEACHER"] },
+  { href: "/predictions", label: "Predictions", icon: Sparkles, roles: ["ADMIN", "TEACHER", "STUDENT"] },
   { href: "/alerts", label: "Alerts", icon: Bell, roles: ["ADMIN", "TEACHER"] },
   { href: "/analytics", label: "Analytics", icon: LineChart, roles: ["ADMIN", "TEACHER"] },
   { href: "/courses", label: "Courses", icon: BookOpen, roles: ["ADMIN", "TEACHER", "STUDENT"] },

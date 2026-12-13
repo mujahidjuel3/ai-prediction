@@ -4,7 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading-state";
+import { StudentOwnPrediction } from "@/components/predictions/student-prediction-status";
 import { PageHeader } from "@/components/ui/page-header";
+import { useSessionUser } from "@/components/layout/dashboard-shell";
 import { useApiResource } from "@/hooks/use-api-resource";
 import type { StoredPrediction } from "@/lib/api";
 
@@ -21,7 +23,7 @@ function isSynthetic(prediction: StoredPrediction): boolean {
   );
 }
 
-export default function PredictionsPage() {
+function StaffPredictionHistory() {
   const { data, loading, error, reload } = useApiResource<StoredPrediction[]>("/predictions?page=1&pageSize=50");
   if (loading) return <LoadingState label="Loading stored prediction history" />;
   if (error) return <ErrorState title="Prediction history is unavailable" description={error} onRetry={reload} />;
@@ -74,4 +76,21 @@ export default function PredictionsPage() {
       )}
     </div>
   );
+}
+
+export default function PredictionsPage() {
+  const user = useSessionUser();
+  if (!user) return <LoadingState label="Loading prediction" />;
+  if (user.role === "STUDENT") {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="AI/ML Prediction"
+          description="Your result is shown only after the model is approved for students. No score is estimated on this page."
+        />
+        <StudentOwnPrediction />
+      </div>
+    );
+  }
+  return <StaffPredictionHistory />;
 }
