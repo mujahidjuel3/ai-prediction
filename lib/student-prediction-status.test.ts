@@ -26,6 +26,14 @@ describe("student prediction visibility", () => {
     })), false);
   });
 
+  it("hides a validated status that is not explicitly marked student-facing", () => {
+    assert.equal(isValidatedStudentPrediction(row({
+      modelStatus: "validated",
+      modelVersion: "approved-1",
+      probability: 0.2,
+    })), false);
+  });
+
   it("shows only an explicitly validated student-facing probability", () => {
     const visible = row({
       modelStatus: "validated",

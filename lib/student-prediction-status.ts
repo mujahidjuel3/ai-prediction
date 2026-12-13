@@ -12,8 +12,8 @@ export interface InstitutionalPredictionRow {
 }
 
 export function isValidatedStudentPrediction(row: InstitutionalPredictionRow): boolean {
-  return row.validated !== false
-    && row.studentFacing !== false
+  return row.validated === true
+    && row.studentFacing === true
     && row.modelStatus === "validated"
     && typeof row.probability === "number"
     && Number.isFinite(row.probability)
