@@ -5,7 +5,43 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { apiRequest, formatApiError, type UserProfile } from "@/lib/api";
-import { useEffect, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
+
+function PasswordChange({ onDone, onError }: { onDone: (value: string) => void; onError: (value: string | null) => void }) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void apiRequest("/auth/change-password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) })
+      .then(() => { setCurrentPassword(""); setNewPassword(""); onDone("Password updated and other sessions were signed out."); })
+      .catch((reason: unknown) => onError(formatApiError(reason)));
+  }
+  return (
+    <form className="space-y-2" onSubmit={submit}>
+      <label className="block text-sm">Current password<input required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 h-10 w-full rounded-md border border-slate-300 px-3" /></label>
+      <label className="block text-sm">New password<input required type="password" minLength={14} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} className="mt-1 h-10 w-full rounded-md border border-slate-300 px-3" /></label>
+      <Button type="submit" size="sm">Change password</Button>
+    </form>
+  );
+}
+
+function EmailChange({ onDone, onError }: { onDone: (value: string) => void; onError: (value: string | null) => void }) {
+  const [email, setEmail] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    void apiRequest("/auth/email-change", { method: "POST", body: JSON.stringify({ email, currentPassword }) })
+      .then(() => { setEmail(""); onDone("Confirmation queued. The current email stays active until you confirm."); })
+      .catch((reason: unknown) => onError(formatApiError(reason)));
+  }
+  return (
+    <form className="space-y-2" onSubmit={submit}>
+      <label className="block text-sm">New email<input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="mt-1 h-10 w-full rounded-md border border-slate-300 px-3" /></label>
+      <label className="block text-sm">Current password<input required type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} className="mt-1 h-10 w-full rounded-md border border-slate-300 px-3" /></label>
+      <Button type="submit" size="sm">Send confirmation</Button>
+    </form>
+  );
+}
 
 export function SettingsForm() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
@@ -49,6 +85,10 @@ export function SettingsForm() {
       ["attendanceAlerts", "Attendance alert category", "Preference category saved by the API."],
     ].map(([key, label, description]) => <label key={key} htmlFor={`pref-${key}`} className="flex items-start justify-between gap-4 rounded-md border border-slate-200 px-3 py-3"><span><span className="block text-sm font-medium text-slate-900">{label}</span><span className="block text-sm text-slate-500">{description}</span></span><input id={`pref-${key}`} type="checkbox" checked={preferences[key as keyof typeof preferences]} onChange={(event) => setPreferences((current) => ({ ...current, [key]: event.target.checked }))} className="mt-1 h-4 w-4 accent-primary" /></label>)}
       <Button size="sm" disabled={saving} onClick={() => void savePreferences()}>{saving ? "Saving…" : "Save preferences"}</Button>{message ? <p role="status" className="text-sm text-green-700">{message}</p> : null}
+    </CardContent></Card>
+    <Card><CardHeader><CardTitle>Password and email</CardTitle><CardDescription>Password changes sign out every session. A new email is used only after you confirm the link.</CardDescription></CardHeader><CardContent className="grid gap-4 sm:grid-cols-2">
+      <PasswordChange onDone={setMessage} onError={setError} />
+      <EmailChange onDone={setMessage} onError={setError} />
     </CardContent></Card>
     <Card><CardHeader><CardTitle>Prediction availability</CardTitle><CardDescription>Prediction generation is disabled until an approved model and risk policy are configured.</CardDescription></CardHeader><CardContent><p className="text-sm text-slate-600">No GPA threshold, attendance threshold, or risk rule can be changed here because none is approved in the API contract.</p></CardContent></Card>
   </div>;

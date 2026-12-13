@@ -14,6 +14,7 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -26,7 +27,12 @@ export default function LoginPage() {
       if (mode === "register") {
         if (password !== confirmPassword) throw new Error("Passwords do not match.");
         if (password.length < 14) throw new Error("Password must be at least 14 characters.");
-        await signUp({ email, password, name });
+        const created = await signUp({ email, password, name });
+        if (created.verificationRequired) {
+          setNotice("Confirm the email sent to you before signing in.");
+          setMode("signin");
+          return;
+        }
       } else {
         await signIn(email, password);
       }
@@ -78,6 +84,7 @@ export default function LoginPage() {
               <input required type="password" autoComplete="new-password" minLength={14} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} className="mt-1 block h-10 w-full rounded-md border border-slate-300 px-3" />
             </label>
           ) : null}
+          {notice ? <p className="text-sm text-slate-700">{notice}</p> : null}
           {error ? <p role="alert" className="text-sm text-red-700">{error}</p> : null}
           <button disabled={busy} className="h-10 w-full rounded-md bg-slate-900 px-4 text-sm font-medium text-white disabled:opacity-60">
             {busy ? (mode === "register" ? "Creating account…" : "Signing in…") : mode === "register" ? "Create student account" : "Sign in"}
@@ -85,6 +92,8 @@ export default function LoginPage() {
         </form>
         <p className="mt-4 text-xs text-slate-500">
           Administrator accounts are created only by an authorized administrator. Public Admin registration is not available.{" "}
+          <Link href="/reset-password" className="underline">Forgot password</Link>
+          {" · "}
           <Link href="/" className="underline">Return home</Link>
         </p>
       </section>

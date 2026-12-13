@@ -39,6 +39,8 @@ describe("student prediction visibility", () => {
       predictedOutcome: "0",
       validated: false,
       studentFacing: false,
+      approvalStatus: "not_approved",
+      provenance: "synthetic_demo_cohort",
       features: { attendance_pct: 80, assessment_pct: 67.05 },
     });
     assert.equal(hasRenderablePrediction(scored), true);

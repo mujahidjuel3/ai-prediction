@@ -14,6 +14,8 @@ export interface InstitutionalPredictionRow {
   explanation: string[];
   studentFacing?: boolean;
   validated?: boolean;
+  approvalStatus?: string | null;
+  provenance?: string | null;
   riskLevel?: string | null;
   features?: PredictionFeatures | null;
   attendance_pct?: number | null;
