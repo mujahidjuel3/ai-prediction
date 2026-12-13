@@ -86,7 +86,7 @@ export default function PredictionsPage() {
       <div className="space-y-6">
         <PageHeader
           title="AI/ML Prediction"
-          description="Your result is shown only after the model is approved for students. No score is estimated on this page."
+          description="Your AI/ML result for past course failure, using the prediction returned for your student profile."
         />
         <StudentOwnPrediction />
       </div>

@@ -5,8 +5,12 @@ import { ErrorState } from "@/components/ui/error-state";
 import { LoadingState } from "@/components/ui/loading-state";
 import { apiData, formatApiError, getErrorStatus, type StudentProfile } from "@/lib/api";
 import {
-  formatValidatedProbability,
+  featurePercent,
+  formatFeaturePercent,
+  formatPredictedOutcome,
+  formatProbabilityPercent,
   friendlyPredictionTarget,
+  hasRenderablePrediction,
   isValidatedStudentPrediction,
   type InstitutionalPredictionRow,
 } from "@/lib/student-prediction-status";
@@ -53,8 +57,11 @@ export function StudentPredictionStatus({ studentId }: { studentId: string }) {
     return () => window.clearTimeout(timer);
   }, [studentId, attempt]);
 
-  const visible = (status?.predictions ?? []).filter(isValidatedStudentPrediction);
-  const pending = (status?.predictions ?? []).filter((row) => !isValidatedStudentPrediction(row));
+  const rows = status?.predictions ?? [];
+  const scored = rows.filter(hasRenderablePrediction);
+  const pending = rows.filter((row) => !hasRenderablePrediction(row));
+  const approved = scored.length > 0 && scored.every(isValidatedStudentPrediction);
+  const statusLabel = scored.length === 0 ? "Pending validation" : approved ? "Validated" : "AI/ML Model";
 
   return (
     <Card>
@@ -63,11 +70,11 @@ export function StudentPredictionStatus({ studentId }: { studentId: string }) {
           <div className="space-y-1">
             <CardTitle>AI/ML Prediction</CardTitle>
             <CardDescription>
-              Your result appears here only after the model is approved for students.
+              An estimate of past course failure from your recorded attendance and assessment results.
             </CardDescription>
           </div>
-          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${visible.length ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-slate-100 text-slate-700 ring-slate-200"}`}>
-            {visible.length ? "Validated" : "Pending validation"}
+          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${approved ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : scored.length ? "bg-amber-50 text-amber-900 ring-amber-200" : "bg-slate-100 text-slate-700 ring-slate-200"}`}>
+            {statusLabel}
           </span>
         </div>
       </CardHeader>
@@ -83,32 +90,51 @@ export function StudentPredictionStatus({ studentId }: { studentId: string }) {
         {status && !loading && !error ? (
           <div className="space-y-4">
             <p className="text-sm leading-5 text-slate-600">
-              {status.disclaimer || "A student prediction is not available until the model is approved."}
+              {status.disclaimer || "Your prediction is pending validation. No score is shown until the service returns one."}
             </p>
-            {visible.map((row) => (
-              <div key={row.predictionTarget} className="space-y-3">
-                <p className="text-sm font-medium text-slate-900">{friendlyPredictionTarget(row.predictionTarget)}</p>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <Metric label="Probability" value={formatValidatedProbability(row.probability as number)} />
-                  <Metric label="Outcome" value={row.predictedOutcome ?? "Not available"} />
-                  <Metric label="Model version" value={row.modelVersion ?? "Not assigned"} />
-                </div>
-              </div>
+            {scored.map((row) => (
+              <PredictionResult key={`${row.predictionTarget}-${row.studentId}`} row={row} />
             ))}
             {pending.length ? (
               <div className="rounded-md border border-slate-200 bg-slate-50 px-3 py-3 text-sm leading-5 text-slate-600">
-                {visible.length
-                  ? "Other prediction questions are still pending validation, so those scores stay hidden."
-                  : "Your prediction is pending validation. No score is shown until the model is approved."}
+                {scored.length
+                  ? "Other prediction questions do not have a result yet."
+                  : "Your prediction is pending validation. No score is shown until the service returns one."}
               </div>
             ) : null}
-            {!visible.length && !pending.length ? (
+            {!scored.length && !pending.length ? (
               <p className="text-sm leading-5 text-slate-600">No prediction is available for your profile yet.</p>
             ) : null}
           </div>
         ) : null}
       </CardContent>
     </Card>
+  );
+}
+
+function PredictionResult({ row }: { row: InstitutionalPredictionRow }) {
+  const attendance = featurePercent(row, "attendance_pct");
+  const assessment = featurePercent(row, "assessment_pct");
+  const riskLevel = typeof row.riskLevel === "string" && row.riskLevel.trim() ? row.riskLevel : undefined;
+  return (
+    <div className="space-y-3">
+      <p className="text-sm font-medium text-slate-900">{friendlyPredictionTarget(row.predictionTarget)}</p>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <Metric label="Estimated course-failure chance" value={formatProbabilityPercent(row.probability)} />
+        <Metric label="Outcome" value={formatPredictedOutcome(row.predictedOutcome)} />
+        {riskLevel ? <Metric label="Risk level" value={riskLevel} /> : null}
+        {attendance !== undefined ? <Metric label="Attendance" value={formatFeaturePercent(attendance)} /> : null}
+        {assessment !== undefined ? <Metric label="Assessment" value={formatFeaturePercent(assessment)} /> : null}
+        <Metric label="Model version" value={row.modelVersion ?? "Not assigned"} />
+      </div>
+      {row.explanation?.length ? (
+        <ul className="space-y-1.5 text-sm leading-5 text-slate-700">
+          {row.explanation.map((line) => (
+            <li key={line} className="rounded-md bg-slate-50 px-3 py-2">{line}</li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
