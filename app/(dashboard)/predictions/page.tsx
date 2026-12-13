@@ -28,14 +28,14 @@ export default function PredictionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Prediction history"
-        description="Validated model outputs returned by the API. This page does not generate predictions."
+        title="AI/ML Prediction"
+        description="Stored results appear here only after a model is approved. This page does not create a new prediction."
       />
       {!(data ?? []).filter((prediction) => !isSynthetic(prediction)).length ? (
         <Card>
           <EmptyState
-            title="No records available"
-            description="No validated prediction records were returned. Generation stays unavailable until an approved model and risk policy are configured."
+            title="No predictions yet"
+            description="Approved prediction records will appear here. Scores stay hidden until a model is validated."
           />
         </Card>
       ) : (

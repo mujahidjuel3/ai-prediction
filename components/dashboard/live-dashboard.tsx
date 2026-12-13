@@ -79,7 +79,7 @@ export function LiveDashboard() {
         <Card><CardHeader><CardTitle>My courses</CardTitle><CardDescription>Course offerings returned for your linked student profile.</CardDescription></CardHeader><CardContent>
           {enrolled.length ? <ul className="divide-y divide-slate-100">{enrolled.map(({ id, offering }) => <li key={id} className="flex flex-wrap items-center justify-between gap-2 py-3"><div><p className="font-medium text-slate-900">{offering.course.code} · {offering.course.name}</p><p className="text-sm text-slate-500">{offering.term.label} · Section {offering.section}</p></div><Link className="text-sm font-medium text-primary" href={`/courses/${offering.id}`}>View records</Link></li>)}</ul> : <EmptyState title="No active course enrollments" description="Enrolled course information will appear here when available." />}
         </CardContent></Card>
-        {data.student ? <StudentPredictionStatus studentId={data.student.id} /> : <Card><CardHeader><CardTitle>Prediction status</CardTitle></CardHeader><CardContent><p className="text-sm text-slate-600">Link this login to a student profile before a prediction status can be requested. No score is shown.</p></CardContent></Card>}
+        {data.student ? <StudentPredictionStatus studentId={data.student.id} /> : <Card><CardHeader><CardTitle>AI/ML Prediction</CardTitle><CardDescription>Pending validation</CardDescription></CardHeader><CardContent><p className="text-sm leading-5 text-slate-600">Link this login to your student profile before a prediction can be requested. No score is shown.</p></CardContent></Card>}
       </>}
     </div>;
   }
