@@ -7,12 +7,14 @@ export function TokenFlow({
   title,
   description,
   mode,
+  initialToken = "",
 }: {
   title: string;
   description: string;
   mode: "accept" | "reset" | "verify" | "confirm-email" | "forgot";
+  initialToken?: string;
 }) {
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(initialToken);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
